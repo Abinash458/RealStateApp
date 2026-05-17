@@ -1,6 +1,6 @@
 import { useSignIn } from "@clerk/expo";
 import { Link, useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -11,25 +11,20 @@ import {
   View,
 } from "react-native";
 
-export default function SIgnIn() {
+export default function SignInScreen() {
   const { signIn, errors, fetchStatus } = useSignIn();
-
   const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
 
-  const isLoading = fetchStatus === "fetching";
-
   const onSignInPress = async () => {
     const { error } = await signIn.password({
       emailAddress: email,
       password,
     });
-
     if (error) {
-      alert(error.message);
       return;
     }
 
@@ -40,7 +35,6 @@ export default function SIgnIn() {
             console.log(session?.currentTask);
             return;
           }
-
           const url = decorateUrl("/");
           router.replace(url as any);
         },
@@ -51,7 +45,6 @@ export default function SIgnIn() {
       const emailCodeFactor = signIn.supportedSecondFactors.find(
         (factor) => factor.strategy === "email_code",
       );
-
       if (emailCodeFactor) {
         await signIn.mfa.sendEmailCode();
       }
@@ -78,6 +71,8 @@ export default function SIgnIn() {
       console.error("Sign-in attempt not complete:", signIn);
     }
   };
+
+  const isLoading = fetchStatus === "fetching";
 
   if (signIn.status === "needs_client_trust") {
     return (
@@ -140,7 +135,7 @@ export default function SIgnIn() {
       <View className="flex-1 justify-center px-6 py-12">
         <Image
           source={require("../../assets/images/kribb.png")}
-          className="w-32 h-16 mb-8"
+          className="w-36 h-16 mb-8"
           resizeMode="contain"
         />
         <Text className="text-3xl font-bold text-gray-800 mb-2">
@@ -171,7 +166,6 @@ export default function SIgnIn() {
           onChangeText={setPassword}
           secureTextEntry
         />
-
         {errors.fields.password && (
           <Text className="text-red-500 mb-4">
             {errors.fields.password.message}
@@ -179,14 +173,14 @@ export default function SIgnIn() {
         )}
 
         <TouchableOpacity
-          className="w-full bg-blue-600 py-4 rounded-xl items-center mb-4"
-          disabled={isLoading}
           onPress={onSignInPress}
+          disabled={isLoading}
+          className="w-full bg-blue-600 py-4 rounded-xl items-center mb-4"
         >
           {isLoading ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-white text-base font-bold">Sign In</Text>
+            <Text className="text-white font-bold text-base">Sign In</Text>
           )}
         </TouchableOpacity>
 
@@ -196,8 +190,6 @@ export default function SIgnIn() {
             <Text className="text-blue-600 font-semibold">Sign Up</Text>
           </Link>
         </View>
-
-        <View nativeID="clerk-captcha" />
       </View>
     </ScrollView>
   );
